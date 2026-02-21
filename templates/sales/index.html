@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block title %}Sales Module{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>Sales and Transactions</h1>
+    <p>Manage quotes, orders, and transaction processing workflows.</p>
+    <p><a class="btn" href="{% url 'sales-orders-list' %}">Manage Sales Orders</a></p>
+</div>
+
+<div class="grid">
+    <div class="card"><h2>Total Orders</h2><p class="kpi">{{ order_count }}</p></div>
+    <div class="card"><h2>Draft Orders</h2><p class="kpi">{{ draft_order_count }}</p></div>
+    <div class="card"><h2>Confirmed Orders</h2><p class="kpi">{{ confirmed_order_count }}</p></div>
+    <div class="card"><h2>Order Lines</h2><p class="kpi">{{ line_count }}</p></div>
+</div>
+
+<div class="two-col">
+    <div class="card">
+        <h2>Recent Orders</h2>
+        <table>
+            <thead><tr><th>Order #</th><th>Client</th><th>Status</th><th>Total</th></tr></thead>
+            <tbody>
+            {% for order in recent_orders %}
+                <tr>
+                    <td>{{ order.order_number }}</td>
+                    <td>{{ order.client.name }}</td>
+                    <td><span class="badge">{{ order.get_status_display }}</span></td>
+                    <td>{{ order.total_amount }}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="4" class="muted">No sales orders found.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="card">
+        <h2>Recent Order Lines</h2>
+        <table>
+            <thead><tr><th>Order</th><th>Product</th><th>Qty</th><th>Line Total</th></tr></thead>
+            <tbody>
+            {% for line in recent_lines %}
+                <tr>
+                    <td>{{ line.order.order_number }}</td>
+                    <td>{{ line.product.sku }}</td>
+                    <td>{{ line.quantity }}</td>
+                    <td>{{ line.line_total }}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="4" class="muted">No order lines found.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

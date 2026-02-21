@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block title %}Employees{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>Employees</h1>
+    <p>
+        <a class="btn" href="{% url 'employees-create' %}">Add Employee</a>
+        <a class="btn btn-secondary" href="{% url 'workforce-home' %}">Back to Module</a>
+    </p>
+</div>
+<div class="card">
+    <table>
+        <thead><tr><th>Code</th><th>Name</th><th>Department</th><th>Hire Date</th><th>Salary</th><th>Actions</th></tr></thead>
+        <tbody>
+        {% for employee in employees %}
+            <tr>
+                <td>{{ employee.employee_code }}</td>
+                <td>{{ employee.full_name }}</td>
+                <td>{{ employee.department.code }}</td>
+                <td>{{ employee.hire_date|date:'Y-m-d' }}</td>
+                <td>{{ employee.base_salary }}</td>
+                <td>
+                    <a class="btn btn-secondary" href="{% url 'employees-edit' employee.pk %}">Edit</a>
+                    <a class="btn btn-danger" href="{% url 'employees-delete' employee.pk %}">Delete</a>
+                </td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="6" class="muted">No employees found.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

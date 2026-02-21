@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+
+{% block title %}Register Company{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:760px;">
+    <h1>Register Company</h1>
+    <p class="muted">Create your company profile and owner account.</p>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn">Register Company</button>
+        <a class="btn btn-secondary" href="{% url 'auth-home' %}">Cancel</a>
+    </form>
+</div>
+{% endblock %}

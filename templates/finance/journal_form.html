@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+
+{% block title %}Journal Entry Form{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>{% if object %}Edit Journal Entry{% else %}Create Journal Entry{% endif %}</h1>
+    <p class="muted">Maintain journal header details.</p>
+</div>
+
+<div class="card">
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn">Save</button>
+        <a class="btn btn-secondary" href="{% url 'finance-journals-list' %}">Cancel</a>
+    </form>
+</div>
+{% endblock %}

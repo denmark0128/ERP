@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block title %}Employee Form{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>{% if object %}Edit Employee{% else %}Add Employee{% endif %}</h1>
+</div>
+<div class="card">
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn">Save</button>
+        <a class="btn btn-secondary" href="{% url 'employees-list' %}">Cancel</a>
+    </form>
+</div>
+{% endblock %}

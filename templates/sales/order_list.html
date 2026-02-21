@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}Sales Orders{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>Sales Orders</h1>
+    <p class="muted">Manage sales order headers.</p>
+    <p>
+        <a class="btn" href="{% url 'sales-orders-create' %}">Add Sales Order</a>
+        <a class="btn btn-secondary" href="{% url 'sales-home' %}">Back to Module</a>
+    </p>
+</div>
+
+<div class="card">
+    <table>
+        <thead>
+            <tr>
+                <th>Order #</th>
+                <th>Client</th>
+                <th>Status</th>
+                <th>Order Date</th>
+                <th>Due Date</th>
+                <th>Total</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for order in orders %}
+            <tr>
+                <td>{{ order.order_number }}</td>
+                <td>{{ order.client.name }}</td>
+                <td><span class="badge">{{ order.get_status_display }}</span></td>
+                <td>{{ order.order_date|date:'Y-m-d' }}</td>
+                <td>{{ order.due_date|date:'Y-m-d'|default:'-' }}</td>
+                <td>{{ order.total_amount }}</td>
+                <td>
+                    <a class="btn btn-secondary" href="{% url 'sales-orders-edit' order.pk %}">Edit</a>
+                    <a class="btn btn-danger" href="{% url 'sales-orders-delete' order.pk %}">Delete</a>
+                </td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="7" class="muted">No sales orders found.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

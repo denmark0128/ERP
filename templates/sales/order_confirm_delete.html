@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Sales Order{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>Delete Sales Order</h1>
+    <p>Are you sure you want to delete <strong>{{ object.order_number }}</strong>?</p>
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Confirm Delete</button>
+        <a class="btn btn-secondary" href="{% url 'sales-orders-list' %}">Cancel</a>
+    </form>
+</div>
+{% endblock %}

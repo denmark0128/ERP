@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block title %}Payrolls{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>Payrolls</h1>
+    <p>
+        <a class="btn" href="{% url 'payrolls-create' %}">Add Payroll</a>
+        <a class="btn btn-secondary" href="{% url 'workforce-home' %}">Back to Module</a>
+    </p>
+</div>
+<div class="card">
+    <table>
+        <thead><tr><th>Payroll #</th><th>Employee</th><th>Period</th><th>Gross</th><th>Deductions</th><th>Net</th><th>Actions</th></tr></thead>
+        <tbody>
+        {% for payroll in payrolls %}
+            <tr>
+                <td>{{ payroll.payroll_number }}</td>
+                <td>{{ payroll.employee.employee_code }}</td>
+                <td>{{ payroll.period_start|date:'Y-m-d' }} to {{ payroll.period_end|date:'Y-m-d' }}</td>
+                <td>{{ payroll.gross_pay }}</td>
+                <td>{{ payroll.deductions }}</td>
+                <td>{{ payroll.net_pay }}</td>
+                <td>
+                    <a class="btn btn-secondary" href="{% url 'payrolls-edit' payroll.pk %}">Edit</a>
+                    <a class="btn btn-danger" href="{% url 'payrolls-delete' payroll.pk %}">Delete</a>
+                </td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="7" class="muted">No payroll records found.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

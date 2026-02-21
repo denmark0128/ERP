@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Department{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>Delete Department</h1>
+    <p>Are you sure you want to delete <strong>{{ object.code }} - {{ object.name }}</strong>?</p>
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Confirm Delete</button>
+        <a class="btn btn-secondary" href="{% url 'departments-list' %}">Cancel</a>
+    </form>
+</div>
+{% endblock %}

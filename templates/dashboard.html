@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+
+{% block title %}ERP Dashboard{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>ERP Dashboard</h1>
+    <p class="muted">Modular enterprise platform with unified operational visibility.</p>
+</div>
+
+<div class="grid">
+    <div class="card">
+        <h2>Users</h2>
+        <p class="kpi">{{ kpi_users }}</p>
+        <p class="small muted">Authentication and access accounts</p>
+    </div>
+    <div class="card">
+        <h2>Clients</h2>
+        <p class="kpi">{{ kpi_clients }}</p>
+        <p class="small muted">Managed business clients</p>
+    </div>
+    <div class="card">
+        <h2>Orders</h2>
+        <p class="kpi">{{ kpi_orders }}</p>
+        <p class="small muted">Sales order lifecycle records</p>
+    </div>
+    <div class="card">
+        <h2>Products</h2>
+        <p class="kpi">{{ kpi_products }}</p>
+        <p class="small muted">Inventory catalog items</p>
+    </div>
+    <div class="card">
+        <h2>Journals</h2>
+        <p class="kpi">{{ kpi_journals }}</p>
+        <p class="small muted">Financial posting documents</p>
+    </div>
+    <div class="card">
+        <h2>Audit Events</h2>
+        <p class="kpi">{{ kpi_audits }}</p>
+        <p class="small muted">Compliance and traceability events</p>
+    </div>
+    <div class="card">
+        <h2>Employees</h2>
+        <p class="kpi">{{ kpi_employees }}</p>
+        <p class="small muted">Workforce records</p>
+    </div>
+    <div class="card">
+        <h2>Payroll Runs</h2>
+        <p class="kpi">{{ kpi_payrolls }}</p>
+        <p class="small muted">Processed payroll transactions</p>
+    </div>
+</div>
+
+<div class="two-col">
+    <div class="card">
+        <h2>Recent Sales Orders</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Order #</th>
+                    <th>Client</th>
+                    <th>Status</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for order in recent_orders %}
+                <tr>
+                    <td>{{ order.order_number }}</td>
+                    <td>{{ order.client.name }}</td>
+                    <td><span class="badge">{{ order.get_status_display }}</span></td>
+                    <td>{{ order.total_amount }}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="4" class="muted">No orders yet.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="card">
+        <h2>Recent Audit Events</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>Module</th>
+                    <th>Action</th>
+                    <th>Entity</th>
+                    <th>Time</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for event in recent_audits %}
+                <tr>
+                    <td>{{ event.module }}</td>
+                    <td>{{ event.action }}</td>
+                    <td>{{ event.entity_type }}:{{ event.entity_id }}</td>
+                    <td>{{ event.created_at|date:'Y-m-d H:i' }}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="4" class="muted">No audit events yet.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

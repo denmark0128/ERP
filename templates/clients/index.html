@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block title %}Clients Module{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>Client Management</h1>
+    <p>Maintain customer records, contacts, and account profile details.</p>
+    <p><a class="btn" href="{% url 'clients-list' %}">Manage Clients</a></p>
+</div>
+
+<div class="grid">
+    <div class="card"><h2>Total Clients</h2><p class="kpi">{{ client_count }}</p></div>
+    <div class="card"><h2>Active Clients</h2><p class="kpi">{{ active_client_count }}</p></div>
+    <div class="card"><h2>Total Contacts</h2><p class="kpi">{{ contact_count }}</p></div>
+</div>
+
+<div class="two-col">
+    <div class="card">
+        <h2>Recent Clients</h2>
+        <table>
+            <thead><tr><th>Code</th><th>Name</th><th>Email</th><th>Status</th></tr></thead>
+            <tbody>
+            {% for client in recent_clients %}
+                <tr>
+                    <td>{{ client.code }}</td>
+                    <td>{{ client.name }}</td>
+                    <td>{{ client.email|default:'-' }}</td>
+                    <td><span class="badge {% if client.is_active %}ok{% else %}warn{% endif %}">{% if client.is_active %}Active{% else %}Inactive{% endif %}</span></td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="4" class="muted">No clients found.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="card">
+        <h2>Recent Contacts</h2>
+        <table>
+            <thead><tr><th>Name</th><th>Client</th><th>Email</th><th>Primary</th></tr></thead>
+            <tbody>
+            {% for contact in recent_contacts %}
+                <tr>
+                    <td>{{ contact.full_name }}</td>
+                    <td>{{ contact.client.code }}</td>
+                    <td>{{ contact.email|default:'-' }}</td>
+                    <td>{% if contact.is_primary %}<span class="badge ok">Yes</span>{% else %}<span class="badge">No</span>{% endif %}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="4" class="muted">No contacts found.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

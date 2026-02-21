@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block title %}Finance Module{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>Financial Reporting</h1>
+    <p>Manage accounting entries and reporting foundations.</p>
+    <p><a class="btn" href="{% url 'finance-journals-list' %}">Manage Journals</a></p>
+</div>
+
+<div class="grid">
+    <div class="card"><h2>Accounts</h2><p class="kpi">{{ account_count }}</p></div>
+    <div class="card"><h2>Journal Entries</h2><p class="kpi">{{ journal_count }}</p></div>
+    <div class="card"><h2>Journal Lines</h2><p class="kpi">{{ journal_line_count }}</p></div>
+</div>
+
+<div class="two-col">
+    <div class="card">
+        <h2>Chart of Accounts Snapshot</h2>
+        <table>
+            <thead><tr><th>Code</th><th>Name</th><th>Type</th><th>Active</th></tr></thead>
+            <tbody>
+            {% for account in recent_accounts %}
+                <tr>
+                    <td>{{ account.code }}</td>
+                    <td>{{ account.name }}</td>
+                    <td>{{ account.get_account_type_display }}</td>
+                    <td>{% if account.is_active %}<span class="badge ok">Yes</span>{% else %}<span class="badge warn">No</span>{% endif %}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="4" class="muted">No accounts found.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="card">
+        <h2>Recent Journal Entries</h2>
+        <table>
+            <thead><tr><th>Entry #</th><th>Date</th><th>Description</th><th>Posted By</th></tr></thead>
+            <tbody>
+            {% for entry in recent_journals %}
+                <tr>
+                    <td>{{ entry.entry_number }}</td>
+                    <td>{{ entry.entry_date|date:'Y-m-d' }}</td>
+                    <td>{{ entry.description }}</td>
+                    <td>{{ entry.posted_by|default:'-' }}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="4" class="muted">No journal entries found.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

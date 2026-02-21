@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+
+{% block title %}Profile Settings{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:900px;">
+    <h1>Profile Settings</h1>
+    <p class="muted">Edit each section using the pencil buttons.</p>
+</div>
+
+<style>
+    .section-head { display:flex; justify-content:space-between; align-items:center; }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(15,23,42,.45); display: none; align-items: center; justify-content: center; z-index: 60; padding: 16px; }
+    .modal-overlay.open { display: flex; }
+    .modal-card { width: 100%; max-width: 760px; max-height: 90vh; overflow: auto; background: #fff; border-radius: 10px; border: 1px solid #e5e7eb; padding: 16px; }
+</style>
+
+<div class="two-col">
+    <div class="card">
+        <div class="section-head">
+            <h2>Account Information</h2>
+            <button type="button" class="btn btn-secondary" onclick="openModal('account-modal')">✏ Edit</button>
+        </div>
+        <p><strong>First Name:</strong> {{ request.user.first_name|default:'-' }}</p>
+        <p><strong>Last Name:</strong> {{ request.user.last_name|default:'-' }}</p>
+        <p><strong>Email:</strong> {{ request.user.email|default:'-' }}</p>
+    </div>
+    <div class="card">
+        <div class="section-head">
+            <h2>Avatar</h2>
+            <button type="button" class="btn btn-secondary" onclick="openModal('avatar-modal')">✏ Edit</button>
+        </div>
+        {% if sidebar_profile and sidebar_profile.avatar %}
+        <img src="{{ sidebar_profile.avatar.url }}" alt="Avatar" style="width:64px;height:64px;border-radius:50%;object-fit:cover;" />
+        {% else %}
+        <p class="muted">No avatar uploaded.</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card">
+    <div class="section-head">
+        <h2>Company Profile</h2>
+        <button type="button" class="btn btn-secondary" onclick="openModal('company-modal')">✏ Edit</button>
+    </div>
+    <p><strong>Name:</strong> {{ sidebar_company.name|default:'-' }}</p>
+    <p><strong>Code:</strong> {{ sidebar_company.code|default:'-' }}</p>
+    <p><strong>Email:</strong> {{ sidebar_company.email|default:'-' }}</p>
+    <p><strong>Phone:</strong> {{ sidebar_company.phone|default:'-' }}</p>
+    <p><strong>Address:</strong> {{ sidebar_company.address|default:'-' }}</p>
+    <p><strong>City:</strong> {{ sidebar_company.city|default:'-' }}</p>
+    <p><strong>Region:</strong> {{ sidebar_company.region|default:'-' }}</p>
+    {% if sidebar_company and sidebar_company.logo %}
+    <p><img src="{{ sidebar_company.logo.url }}" alt="Company Logo" style="max-width:140px;max-height:140px;object-fit:contain;border:1px solid #e5e7eb;padding:6px;border-radius:8px;" /></p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <a class="btn btn-secondary" href="{% url 'auth-home' %}">Back</a>
+</div>
+
+<div id="account-modal" class="modal-overlay" onclick="overlayClose(event, 'account-modal')">
+    <div class="modal-card">
+        <h2>Edit Account Information</h2>
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="section" value="account" />
+            {{ account_form.as_p }}
+            <button type="submit" class="btn">Save</button>
+            <button type="button" class="btn btn-secondary" onclick="closeModal('account-modal')">Cancel</button>
+        </form>
+    </div>
+</div>
+
+<div id="avatar-modal" class="modal-overlay" onclick="overlayClose(event, 'avatar-modal')">
+    <div class="modal-card">
+        <h2>Edit Avatar</h2>
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="hidden" name="section" value="avatar" />
+            {{ form.as_p }}
+            <button type="submit" class="btn">Save</button>
+            <button type="button" class="btn btn-secondary" onclick="closeModal('avatar-modal')">Cancel</button>
+        </form>
+    </div>
+</div>
+
+<div id="company-modal" class="modal-overlay" onclick="overlayClose(event, 'company-modal')">
+    <div class="modal-card">
+        <h2>Edit Company Profile</h2>
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="hidden" name="section" value="company" />
+            {{ company_form.as_p }}
+            <button type="submit" class="btn">Save</button>
+            <button type="button" class="btn btn-secondary" onclick="closeModal('company-modal')">Cancel</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function overlayClose(event, id) { if (event.target.id === id) closeModal(id); }
+
+    (function () {
+        const section = '{{ open_section|default:"" }}';
+        if (section === 'account') openModal('account-modal');
+        if (section === 'avatar') openModal('avatar-modal');
+        if (section === 'company') openModal('company-modal');
+    })();
+</script>
+{% endblock %}

@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ERP Platform{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <style>
+        :root {
+            --bg: #f5f7fb;
+            --text: #1f2937;
+            --card-bg: #ffffff;
+            --card-border: #e5e7eb;
+            --muted: #6b7280;
+            --table-head-bg: #f9fafb;
+            --table-head-text: #4b5563;
+            --input-bg: #ffffff;
+            --input-border: #cbd5e1;
+            --account-bg: #ffffff;
+            --account-border: #e5e7eb;
+            --shadow: rgba(15, 23, 42, 0.08);
+        }
+        .theme-dark {
+            --bg: #0b1220;
+            --text: #e5e7eb;
+            --card-bg: #111827;
+            --card-border: #334155;
+            --muted: #94a3b8;
+            --table-head-bg: #1f2937;
+            --table-head-text: #cbd5e1;
+            --input-bg: #0f172a;
+            --input-border: #334155;
+            --account-bg: #111827;
+            --account-border: #334155;
+            --shadow: rgba(2, 6, 23, 0.45);
+        }
+        body { font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, sans-serif; margin: 0; background: var(--bg); color: var(--text); }
+        .app-shell { display: flex; min-height: 100vh; }
+        .auth-shell { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 16px; box-sizing: border-box; }
+        .auth-main { width: 100%; max-width: 820px; }
+        aside { width: 240px; background: #0f172a; color: #ffffff; padding: 20px 16px; box-sizing: border-box; }
+        .brand { font-size: 18px; font-weight: 700; margin-bottom: 18px; }
+        .profile-card { background: #1e293b; border-radius: 10px; padding: 12px; margin-bottom: 14px; }
+        .profile-row { display: flex; align-items: center; gap: 10px; }
+        .avatar { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+        .avatar.company { background: #334155; color: #f8fafc; }
+        .avatar.user { background: #0ea5e9; color: #ffffff; }
+        .profile-meta { font-size: 12px; color: #cbd5e1; }
+        .profile-name { font-size: 13px; color: #ffffff; }
+        .side-nav a { display: block; color: #ffffff; text-decoration: none; padding: 8px 10px; border-radius: 6px; margin-bottom: 6px; font-size: 14px; }
+        .side-nav a:hover { background: #1e293b; }
+        .content-wrap { flex: 1; }
+        .topbar { display: flex; justify-content: flex-end; align-items: center; padding: 12px 16px 0; }
+        .account-menu summary { list-style: none; cursor: pointer; }
+        .account-menu summary::-webkit-details-marker { display: none; }
+        .account-trigger { display: flex; align-items: center; gap: 10px; background: var(--account-bg); border: 1px solid var(--account-border); border-radius: 999px; padding: 6px 12px; color: var(--text); }
+        .account-panel { position: absolute; right: 0; margin-top: 8px; width: 220px; max-width: calc(100vw - 32px); background: var(--account-bg); border: 1px solid var(--account-border); border-radius: 10px; padding: 10px; box-shadow: 0 8px 24px var(--shadow); z-index: 30; box-sizing: border-box; }
+        .account-panel a, .account-panel button { display: block; width: 100%; text-align: left; margin-bottom: 6px; box-sizing: border-box; }
+        .account-panel .btn { margin-right: 0; }
+        .account-wrap { position: relative; }
+        .theme-toggle { margin-right: 10px; }
+        .theme-toggle button { background: var(--account-bg); color: var(--text); border: 1px solid var(--account-border); }
+        .theme-toggle button:hover { background: #e2e8f0; }
+        .theme-dark .theme-toggle button:hover { background: #1f2937; }
+        main { max-width: 1150px; margin: 24px auto; padding: 0 16px; box-sizing: border-box; }
+        .card { background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 8px; padding: 16px; margin-bottom: 16px; }
+        .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+        .kpi { font-size: 30px; font-weight: 700; margin: 4px 0; }
+        .small { font-size: 13px; }
+        h1, h2 { margin-top: 0; }
+        .muted { color: var(--muted); }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--card-border); font-size: 14px; }
+        th { color: var(--table-head-text); font-weight: 600; background: var(--table-head-bg); }
+        th.sortable { cursor: pointer; user-select: none; position: relative; padding-right: 26px; }
+        th.sortable:hover { background: #e5e7eb; }
+        .theme-dark th.sortable:hover { background: #334155; }
+        .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; background: #e2e8f0; font-size: 12px; }
+        .badge.ok { background: #dcfce7; color: #166534; }
+        .badge.warn { background: #fee2e2; color: #991b1b; }
+        .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        form { width: 100%; max-width: 760px; }
+        form p { margin-bottom: 14px; display: flex; flex-direction: column; gap: 6px; }
+        form label { font-size: 13px; font-weight: 600; color: var(--text); }
+        input, textarea, select { width: 100%; max-width: none; padding: 8px; border: 1px solid var(--input-border); border-radius: 6px; box-sizing: border-box; background: var(--input-bg); color: var(--text); }
+        input[type='checkbox'], input[type='radio'] { width: auto; }
+        button { background: #0f172a; color: #ffffff; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; }
+        button:hover { background: #1e293b; }
+        .btn { display: inline-block; background: #0f172a; color: #ffffff; border: none; padding: 8px 12px; border-radius: 6px; text-decoration: none; font-size: 13px; margin-right: 8px; }
+        .btn:hover { background: #1e293b; }
+        .btn.btn-secondary { background: #334155; }
+        .btn.btn-secondary:hover { background: #475569; }
+        .btn.btn-danger { background: #b91c1c; }
+        .btn.btn-danger:hover { background: #991b1b; }
+        .table-tools { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+        .table-tools-actions { display: flex; gap: 8px; }
+        .table-tools .btn { margin-right: 0; }
+        .btn.btn-subtle { background: transparent; color: var(--muted); border: 1px solid var(--card-border); }
+        .btn.btn-subtle:hover { background: var(--table-head-bg); color: var(--text); }
+        .export-menu { position: relative; }
+        .export-menu summary { list-style: none; }
+        .export-menu summary::-webkit-details-marker { display: none; }
+        .export-options { position: absolute; right: 0; top: calc(100% + 6px); min-width: 140px; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 8px; box-shadow: 0 8px 24px var(--shadow); padding: 8px; z-index: 35; }
+        .export-options button { width: 100%; text-align: left; background: transparent; color: var(--text); border: 1px solid transparent; padding: 7px 8px; border-radius: 6px; }
+        .export-options button:hover { background: var(--table-head-bg); }
+        .search-wrap { position: relative; width: min(100%, 320px); }
+        .search-wrap input { width: 100%; padding: 8px 10px 8px 34px; }
+        .search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 14px; pointer-events: none; }
+        .sort-indicator { font-size: 11px; color: var(--muted); position: absolute; right: 8px; top: 50%; transform: translateY(-50%); }
+        .image-dropzone { margin-top: 8px; border: 1px dashed var(--input-border); border-radius: 8px; padding: 10px 12px; color: var(--muted); background: var(--table-head-bg); transition: border-color .15s ease, background .15s ease; }
+        .image-dropzone.active { border-color: #0ea5e9; background: rgba(14, 165, 233, 0.08); color: var(--text); }
+        .image-dropzone strong { color: var(--text); }
+        @media (max-width: 900px) {
+            .app-shell { display: block; }
+            aside { width: 100%; }
+            .two-col { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body x-data="erpTables()" x-init="init()">
+{% if request.path != '/accounts/login/' and request.path != '/authentication/register-company/' %}
+<div class="app-shell">
+    <aside>
+        <div class="brand">ERP Platform</div>
+        <a href="{% url 'auth-profile-settings' %}" class="profile-card" style="display:block;text-decoration:none;">
+            <div class="profile-row">
+                {% if sidebar_company and sidebar_company.logo %}
+                <img src="{{ sidebar_company.logo.url }}" alt="Company Logo" class="avatar company" style="object-fit:cover;" />
+                {% else %}
+                <div class="avatar company">CP</div>
+                {% endif %}
+                <div>
+                    <div class="profile-name">Company Profile</div>
+                    <div class="profile-meta">{% if sidebar_company %}{{ sidebar_company.name }}{% else %}Not configured{% endif %}</div>
+                </div>
+            </div>
+        </a>
+        <nav class="side-nav">
+            <a href="/">Dashboard</a>
+            <a href="/authentication/">Authentication</a>
+            <a href="/clients/">Clients</a>
+            <a href="/sales/">Sales</a>
+            <a href="/inventory/">Inventory</a>
+            <a href="/finance/">Finance</a>
+            <a href="/audit/">Audit</a>
+            <a href="/workforce/">Workforce</a>
+            <a href="/admin/">Admin</a>
+        </nav>
+    </aside>
+{% endif %}
+    <div class="{% if request.path == '/accounts/login/' or request.path == '/authentication/register-company/' %}auth-shell{% else %}content-wrap{% endif %}">
+        {% if request.path != '/accounts/login/' and request.path != '/authentication/register-company/' %}
+        <div class="topbar">
+            <div class="theme-toggle">
+                <button type="button" id="themeToggle">🌓 Theme</button>
+            </div>
+            {% if request.user.is_authenticated %}
+            <div class="account-wrap">
+                <details class="account-menu">
+                    <summary class="account-trigger">
+                        {% if sidebar_profile and sidebar_profile.avatar %}
+                        <img src="{{ sidebar_profile.avatar.url }}" alt="User Avatar" class="avatar user" style="object-fit:cover; width:30px; height:30px;" />
+                        {% else %}
+                        <div class="avatar user" style="width:30px; height:30px;">{{ request.user.username|slice:':1'|upper }}</div>
+                        {% endif %}
+                        <span>{{ request.user.get_full_name|default:request.user.username }}</span>
+                    </summary>
+                    <div class="account-panel">
+                        <a class="btn btn-secondary" href="{% url 'auth-profile-settings' %}">Profile Settings</a>
+                        <a class="btn btn-secondary" href="/accounts/password_change/">Change Password</a>
+                        <form method="post" action="/accounts/logout/">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger">Logout</button>
+                        </form>
+                    </div>
+                </details>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+        <main class="{% if request.path == '/accounts/login/' or request.path == '/authentication/register-company/' %}auth-main{% endif %}">
+            {% if request.path == '/accounts/login/' or request.path == '/authentication/register-company/' %}
+            <div class="topbar" style="justify-content: flex-end; padding: 0 0 8px 0;">
+                <div class="theme-toggle">
+                    <button type="button" id="themeToggleAuth">🌓 Theme</button>
+                </div>
+            </div>
+            {% endif %}
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+{% if request.path != '/accounts/login/' and request.path != '/authentication/register-company/' %}
+</div>
+{% endif %}
+<script>
+    document.addEventListener('alpine:init', () => {
+        Alpine.data('erpTables', () => ({
+            init() {
+                const root = document.documentElement;
+                const saved = localStorage.getItem('erp-theme');
+                if (saved === 'dark') {
+                    root.classList.add('theme-dark');
+                }
+
+                const toggleTheme = () => {
+                    root.classList.toggle('theme-dark');
+                    localStorage.setItem('erp-theme', root.classList.contains('theme-dark') ? 'dark' : 'light');
+                };
+
+                const btn = document.getElementById('themeToggle');
+                const btnAuth = document.getElementById('themeToggleAuth');
+                if (btn) btn.addEventListener('click', toggleTheme);
+                if (btnAuth) btnAuth.addEventListener('click', toggleTheme);
+
+                this.enhanceTables();
+                this.enhanceImageDropzones();
+            },
+
+            enhanceTables() {
+                const tables = document.querySelectorAll('table');
+                tables.forEach((table) => {
+                    if (table.dataset.enhanced === 'true') {
+                        return;
+                    }
+
+                    const tbody = table.tBodies[0];
+                    const headerRow = table.tHead ? table.tHead.rows[0] : table.rows[0];
+                    if (!tbody || !headerRow) {
+                        return;
+                    }
+
+                    table.dataset.enhanced = 'true';
+
+                    const tools = document.createElement('div');
+                    tools.className = 'table-tools';
+
+                    const actions = document.createElement('div');
+                    actions.className = 'table-tools-actions';
+
+                    const exportMenu = document.createElement('details');
+                    exportMenu.className = 'export-menu';
+                    const exportSummary = document.createElement('summary');
+                    exportSummary.className = 'btn btn-subtle';
+                    exportSummary.textContent = 'Export';
+
+                    const exportOptions = document.createElement('div');
+                    exportOptions.className = 'export-options';
+
+                    const csvButton = document.createElement('button');
+                    csvButton.type = 'button';
+                    csvButton.textContent = 'CSV';
+
+                    const excelButton = document.createElement('button');
+                    excelButton.type = 'button';
+                    excelButton.textContent = 'Excel';
+
+                    exportOptions.appendChild(csvButton);
+                    exportOptions.appendChild(excelButton);
+                    exportMenu.appendChild(exportSummary);
+                    exportMenu.appendChild(exportOptions);
+                    actions.appendChild(exportMenu);
+
+                    const searchWrap = document.createElement('div');
+                    searchWrap.className = 'search-wrap';
+                    const searchIcon = document.createElement('span');
+                    searchIcon.className = 'search-icon';
+                    searchIcon.textContent = '🔎';
+                    const searchInput = document.createElement('input');
+                    searchInput.type = 'search';
+                    searchInput.placeholder = 'Search table...';
+                    searchWrap.appendChild(searchIcon);
+                    searchWrap.appendChild(searchInput);
+
+                    tools.appendChild(actions);
+                    tools.appendChild(searchWrap);
+                    table.parentNode.insertBefore(tools, table);
+
+                    const rows = Array.from(tbody.rows);
+                    const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+                    let activeSort = { index: -1, direction: 1 };
+
+                    const updateSearch = () => {
+                        const query = searchInput.value.trim().toLowerCase();
+                        Array.from(tbody.rows).forEach((row) => {
+                            const text = row.innerText.toLowerCase();
+                            row.style.display = text.includes(query) ? '' : 'none';
+                        });
+                    };
+
+                    searchInput.addEventListener('input', updateSearch);
+
+                    const clearIndicators = () => {
+                        Array.from(headerRow.cells).forEach((cell) => {
+                            const marker = cell.querySelector('.sort-indicator');
+                            if (marker) {
+                                marker.remove();
+                            }
+                        });
+                    };
+
+                    const parseValue = (value) => {
+                        const trimmed = value.trim();
+                        const number = Number(trimmed.replace(/[^0-9.-]/g, ''));
+                        if (!Number.isNaN(number) && /\d/.test(trimmed)) {
+                            return { type: 'number', value: number };
+                        }
+
+                        const timestamp = Date.parse(trimmed);
+                        if (!Number.isNaN(timestamp)) {
+                            return { type: 'date', value: timestamp };
+                        }
+
+                        return { type: 'text', value: trimmed.toLowerCase() };
+                    };
+
+                    const safeFilename = (name) => {
+                        return name.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'table_export';
+                    };
+
+                    const getHeaderValues = () => {
+                        return Array.from(headerRow.cells).map((cell) => (cell.innerText || '').replace(/[▲▼]/g, '').trim());
+                    };
+
+                    const getVisibleRows = () => {
+                        return Array.from(tbody.rows).filter((row) => row.style.display !== 'none');
+                    };
+
+                    const toCsvCell = (value) => {
+                        const cleaned = String(value ?? '').replace(/\r?\n|\r/g, ' ').trim();
+                        return `"${cleaned.replace(/"/g, '""')}"`;
+                    };
+
+                    const downloadFile = (filename, content, mimeType) => {
+                        const blob = new Blob([content], { type: mimeType });
+                        const url = URL.createObjectURL(blob);
+                        const link = document.createElement('a');
+                        link.href = url;
+                        link.download = filename;
+                        document.body.appendChild(link);
+                        link.click();
+                        document.body.removeChild(link);
+                        URL.revokeObjectURL(url);
+                    };
+
+                    csvButton.addEventListener('click', () => {
+                        const headers = getHeaderValues();
+                        const lines = [headers.map(toCsvCell).join(',')];
+                        getVisibleRows().forEach((row) => {
+                            const cols = Array.from(row.cells).map((cell) => toCsvCell(cell.innerText));
+                            lines.push(cols.join(','));
+                        });
+                        const title = table.getAttribute('data-export-name') || document.title || 'table';
+                        downloadFile(`${safeFilename(title)}.csv`, lines.join('\n'), 'text/csv;charset=utf-8;');
+                        exportMenu.open = false;
+                    });
+
+                    excelButton.addEventListener('click', () => {
+                        const headers = getHeaderValues();
+                        const rowsHtml = getVisibleRows().map((row) => {
+                            const cells = Array.from(row.cells).map((cell) => `<td>${(cell.innerText || '').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</td>`).join('');
+                            return `<tr>${cells}</tr>`;
+                        }).join('');
+                        const headerHtml = headers.map((h) => `<th>${h.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</th>`).join('');
+                        const html = `\ufeff<html><head><meta charset="utf-8"></head><body><table><thead><tr>${headerHtml}</tr></thead><tbody>${rowsHtml}</tbody></table></body></html>`;
+                        const title = table.getAttribute('data-export-name') || document.title || 'table';
+                        downloadFile(`${safeFilename(title)}.xls`, html, 'application/vnd.ms-excel;charset=utf-8;');
+                        exportMenu.open = false;
+                    });
+
+                    Array.from(headerRow.cells).forEach((cell, index) => {
+                        cell.classList.add('sortable');
+                        cell.addEventListener('click', () => {
+                            activeSort.direction = activeSort.index === index ? activeSort.direction * -1 : 1;
+                            activeSort.index = index;
+
+                            const sorted = Array.from(tbody.rows).sort((leftRow, rightRow) => {
+                                const leftText = (leftRow.cells[index] && leftRow.cells[index].innerText) || '';
+                                const rightText = (rightRow.cells[index] && rightRow.cells[index].innerText) || '';
+                                const left = parseValue(leftText);
+                                const right = parseValue(rightText);
+
+                                if (left.type === right.type) {
+                                    if (left.type === 'text') {
+                                        return collator.compare(left.value, right.value) * activeSort.direction;
+                                    }
+                                    return (left.value - right.value) * activeSort.direction;
+                                }
+
+                                return collator.compare(String(left.value), String(right.value)) * activeSort.direction;
+                            });
+
+                            sorted.forEach((row) => tbody.appendChild(row));
+                            clearIndicators();
+                            const marker = document.createElement('span');
+                            marker.className = 'sort-indicator';
+                            marker.textContent = activeSort.direction === 1 ? '▲' : '▼';
+                            cell.appendChild(marker);
+                            updateSearch();
+                        });
+                    });
+
+                    rows.forEach((row) => tbody.appendChild(row));
+                });
+            },
+
+            enhanceImageDropzones() {
+                const fileInputs = Array.from(document.querySelectorAll('input[type="file"]'));
+                fileInputs.forEach((input) => {
+                    if (input.dataset.dropzoneBound === 'true') {
+                        return;
+                    }
+
+                    const accept = (input.getAttribute('accept') || '').toLowerCase();
+                    const marker = `${input.name || ''} ${(input.id || '')}`.toLowerCase();
+                    const isImageInput = accept.includes('image') || /image|logo|avatar|photo|picture/.test(marker);
+                    if (!isImageInput) {
+                        return;
+                    }
+
+                    input.dataset.dropzoneBound = 'true';
+
+                    const zone = document.createElement('div');
+                    zone.className = 'image-dropzone';
+                    zone.innerHTML = '<strong>Drop image here</strong> or use file picker';
+                    input.parentNode.insertBefore(zone, input.nextSibling);
+
+                    const setActive = (active) => {
+                        zone.classList.toggle('active', active);
+                    };
+
+                    const assignFiles = (files) => {
+                        if (!files || !files.length) return;
+                        const imageFiles = Array.from(files).filter((file) => file.type.startsWith('image/'));
+                        if (!imageFiles.length) return;
+
+                        const dt = new DataTransfer();
+                        imageFiles.forEach((file) => dt.items.add(file));
+                        input.files = dt.files;
+                        zone.innerHTML = `<strong>Selected:</strong> ${imageFiles[0].name}`;
+                        input.dispatchEvent(new Event('change', { bubbles: true }));
+                    };
+
+                    ['dragenter', 'dragover'].forEach((eventName) => {
+                        zone.addEventListener(eventName, (event) => {
+                            event.preventDefault();
+                            setActive(true);
+                        });
+                    });
+
+                    ['dragleave', 'drop'].forEach((eventName) => {
+                        zone.addEventListener(eventName, (event) => {
+                            event.preventDefault();
+                            setActive(false);
+                        });
+                    });
+
+                    zone.addEventListener('drop', (event) => {
+                        assignFiles(event.dataTransfer.files);
+                    });
+
+                    zone.addEventListener('click', () => input.click());
+
+                    input.addEventListener('change', () => {
+                        const file = input.files && input.files[0];
+                        if (file) {
+                            zone.innerHTML = `<strong>Selected:</strong> ${file.name}`;
+                        }
+                    });
+                });
+            },
+        }));
+    });
+</script>
+</body>
+</html>

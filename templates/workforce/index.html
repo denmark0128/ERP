@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block title %}Workforce Module{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>Workforce & Payroll</h1>
+    <p>Manage departments, employees, and payroll processing.</p>
+    <p>
+        <a class="btn" href="{% url 'departments-list' %}">Manage Departments</a>
+        <a class="btn" href="{% url 'employees-list' %}">Manage Employees</a>
+        <a class="btn" href="{% url 'payrolls-list' %}">Manage Payrolls</a>
+    </p>
+</div>
+
+<div class="grid">
+    <div class="card"><h2>Departments</h2><p class="kpi">{{ department_count }}</p></div>
+    <div class="card"><h2>Employees</h2><p class="kpi">{{ employee_count }}</p></div>
+    <div class="card"><h2>Payroll Runs</h2><p class="kpi">{{ payroll_count }}</p></div>
+</div>
+
+<div class="two-col">
+    <div class="card">
+        <h2>Recent Employees</h2>
+        <table>
+            <thead><tr><th>Code</th><th>Name</th><th>Department</th><th>Hire Date</th></tr></thead>
+            <tbody>
+            {% for employee in recent_employees %}
+                <tr>
+                    <td>{{ employee.employee_code }}</td>
+                    <td>{{ employee.full_name }}</td>
+                    <td>{{ employee.department.code }}</td>
+                    <td>{{ employee.hire_date|date:'Y-m-d' }}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="4" class="muted">No employees found.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="card">
+        <h2>Recent Payrolls</h2>
+        <table>
+            <thead><tr><th>Payroll #</th><th>Employee</th><th>Gross</th><th>Net</th></tr></thead>
+            <tbody>
+            {% for payroll in recent_payrolls %}
+                <tr>
+                    <td>{{ payroll.payroll_number }}</td>
+                    <td>{{ payroll.employee.employee_code }}</td>
+                    <td>{{ payroll.gross_pay }}</td>
+                    <td>{{ payroll.net_pay }}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="4" class="muted">No payroll records found.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

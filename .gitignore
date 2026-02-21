@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+*.sqlite3
+
+# Virtual environments
+.venv/
+venv/
+
+# Django
+/staticfiles/
+/media/
+
+# Environment
+.env
+
+
+
+# IDE
+.vscode/

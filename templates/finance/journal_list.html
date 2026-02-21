@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block title %}Journal Entries{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>Journal Entries</h1>
+    <p class="muted">Manage finance journal headers.</p>
+    <p>
+        <a class="btn" href="{% url 'finance-journals-create' %}">Add Journal</a>
+        <a class="btn btn-secondary" href="{% url 'finance-home' %}">Back to Module</a>
+    </p>
+</div>
+
+<div class="card">
+    <table>
+        <thead>
+            <tr>
+                <th>Entry #</th>
+                <th>Date</th>
+                <th>Description</th>
+                <th>Posted By</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for journal in journals %}
+            <tr>
+                <td>{{ journal.entry_number }}</td>
+                <td>{{ journal.entry_date|date:'Y-m-d' }}</td>
+                <td>{{ journal.description }}</td>
+                <td>{{ journal.posted_by|default:'-' }}</td>
+                <td>
+                    <a class="btn btn-secondary" href="{% url 'finance-journals-edit' journal.pk %}">Edit</a>
+                    <a class="btn btn-danger" href="{% url 'finance-journals-delete' journal.pk %}">Delete</a>
+                </td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="5" class="muted">No journals found.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

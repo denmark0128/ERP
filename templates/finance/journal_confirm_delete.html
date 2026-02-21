@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Journal Entry{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>Delete Journal Entry</h1>
+    <p>Are you sure you want to delete <strong>{{ object.entry_number }}</strong>?</p>
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Confirm Delete</button>
+        <a class="btn btn-secondary" href="{% url 'finance-journals-list' %}">Cancel</a>
+    </form>
+</div>
+{% endblock %}

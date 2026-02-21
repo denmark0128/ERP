@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+
+{% block title %}Login{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:560px;">
+    <h1>Authentication</h1>
+    <p class="muted">Sign in to access the ERP application.</p>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn">Login</button>
+        <a class="btn btn-secondary" href="{% url 'auth-register-company' %}">Register Company</a>
+    </form>
+</div>
+{% endblock %}
