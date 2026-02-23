@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+
+{% block title %}Schedule Form{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>{% if object %}Edit Schedule{% else %}Add Schedule{% endif %}</h1>
+    <p>Configure employee schedule per weekday. Mark day off when no shift applies.</p>
+</div>
+<div class="card">
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn">Save</button>
+        <a class="btn btn-secondary" href="{% url 'schedules-list' %}">Cancel</a>
+    </form>
+</div>
+{% endblock %}

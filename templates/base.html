@@ -40,6 +40,13 @@
         }
         body { font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, sans-serif; margin: 0; background: var(--bg); color: var(--text); }
         .app-shell { display: flex; min-height: 100vh; }
+        .app-shell.sidebar-collapsed aside { width: 84px; padding: 20px 10px; }
+        .app-shell.sidebar-collapsed .brand-text,
+        .app-shell.sidebar-collapsed .profile-content,
+        .app-shell.sidebar-collapsed .nav-full { display: none; }
+        .app-shell.sidebar-collapsed .profile-row { justify-content: center; }
+        .app-shell.sidebar-collapsed .side-nav a { text-align: center; padding: 8px 6px; }
+        .app-shell.sidebar-collapsed .nav-short { display: inline; }
         .auth-shell { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 16px; box-sizing: border-box; }
         .auth-main { width: 100%; max-width: 820px; }
         aside { width: 240px; background: #0f172a; color: #ffffff; padding: 20px 16px; box-sizing: border-box; }
@@ -53,8 +60,13 @@
         .profile-name { font-size: 13px; color: #ffffff; }
         .side-nav a { display: block; color: #ffffff; text-decoration: none; padding: 8px 10px; border-radius: 6px; margin-bottom: 6px; font-size: 14px; }
         .side-nav a:hover { background: #1e293b; }
+        .nav-short { display: none; font-weight: 600; }
         .content-wrap { flex: 1; }
-        .topbar { display: flex; justify-content: flex-end; align-items: center; padding: 12px 16px 0; }
+        .topbar { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px 0; gap: 10px; }
+        .topbar-actions { display: flex; justify-content: flex-end; align-items: center; gap: 10px; }
+        .sidebar-toggle { background: var(--account-bg); color: var(--text); border: 1px solid var(--account-border); }
+        .sidebar-toggle:hover { background: #e2e8f0; }
+        .theme-dark .sidebar-toggle:hover { background: #1f2937; }
         .account-menu summary { list-style: none; cursor: pointer; }
         .account-menu summary::-webkit-details-marker { display: none; }
         .account-trigger { display: flex; align-items: center; gap: 10px; background: var(--account-bg); border: 1px solid var(--account-border); border-radius: 999px; padding: 6px 12px; color: var(--text); }
@@ -74,7 +86,8 @@
         h1, h2 { margin-top: 0; }
         .muted { color: var(--muted); }
         table { width: 100%; border-collapse: collapse; }
-        th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--card-border); font-size: 14px; }
+        .table-scroll { width: 100%; overflow-x: auto; }
+        th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--card-border); font-size: 14px; white-space: nowrap; }
         th { color: var(--table-head-text); font-weight: 600; background: var(--table-head-bg); }
         th.sortable { cursor: pointer; user-select: none; position: relative; padding-right: 26px; }
         th.sortable:hover { background: #e5e7eb; }
@@ -123,9 +136,9 @@
 </head>
 <body x-data="erpTables()" x-init="init()">
 {% if request.path != '/accounts/login/' and request.path != '/authentication/register-company/' %}
-<div class="app-shell">
+<div class="app-shell" x-bind:class="{ 'sidebar-collapsed': sidebarCollapsed }">
     <aside>
-        <div class="brand">ERP Platform</div>
+        <div class="brand"><span class="brand-text">ERP Platform</span></div>
         <a href="{% url 'auth-profile-settings' %}" class="profile-card" style="display:block;text-decoration:none;">
             <div class="profile-row">
                 {% if sidebar_company and sidebar_company.logo %}
@@ -133,53 +146,58 @@
                 {% else %}
                 <div class="avatar company">CP</div>
                 {% endif %}
-                <div>
+                <div class="profile-content">
                     <div class="profile-name">Company Profile</div>
                     <div class="profile-meta">{% if sidebar_company %}{{ sidebar_company.name }}{% else %}Not configured{% endif %}</div>
                 </div>
             </div>
         </a>
         <nav class="side-nav">
-            <a href="/">Dashboard</a>
-            <a href="/authentication/">Authentication</a>
-            <a href="/clients/">Clients</a>
-            <a href="/sales/">Sales</a>
-            <a href="/inventory/">Inventory</a>
-            <a href="/finance/">Finance</a>
-            <a href="/audit/">Audit</a>
-            <a href="/workforce/">Workforce</a>
-            <a href="/admin/">Admin</a>
+            <a href="/"><span class="nav-short">DB</span><span class="nav-full">Dashboard</span></a>
+            <a href="/authentication/"><span class="nav-short">AU</span><span class="nav-full">Authentication</span></a>
+            <a href="/clients/"><span class="nav-short">CL</span><span class="nav-full">Clients</span></a>
+            <a href="/sales/"><span class="nav-short">SA</span><span class="nav-full">Sales</span></a>
+            <a href="/inventory/"><span class="nav-short">IN</span><span class="nav-full">Inventory</span></a>
+            <a href="/finance/"><span class="nav-short">FI</span><span class="nav-full">Finance</span></a>
+            <a href="/audit/"><span class="nav-short">AD</span><span class="nav-full">Audit</span></a>
+            <a href="/workforce/"><span class="nav-short">HR</span><span class="nav-full">Workforce</span></a>
+            <a href="/admin/"><span class="nav-short">AM</span><span class="nav-full">Admin</span></a>
         </nav>
     </aside>
 {% endif %}
     <div class="{% if request.path == '/accounts/login/' or request.path == '/authentication/register-company/' %}auth-shell{% else %}content-wrap{% endif %}">
         {% if request.path != '/accounts/login/' and request.path != '/authentication/register-company/' %}
         <div class="topbar">
-            <div class="theme-toggle">
-                <button type="button" id="themeToggle">🌓 Theme</button>
+            <div>
+                <button type="button" class="sidebar-toggle" x-on:click="toggleSidebar()" x-text="sidebarCollapsed ? '☰ Expand' : '☰ Collapse'"></button>
             </div>
-            {% if request.user.is_authenticated %}
-            <div class="account-wrap">
-                <details class="account-menu">
-                    <summary class="account-trigger">
-                        {% if sidebar_profile and sidebar_profile.avatar %}
-                        <img src="{{ sidebar_profile.avatar.url }}" alt="User Avatar" class="avatar user" style="object-fit:cover; width:30px; height:30px;" />
-                        {% else %}
-                        <div class="avatar user" style="width:30px; height:30px;">{{ request.user.username|slice:':1'|upper }}</div>
-                        {% endif %}
-                        <span>{{ request.user.get_full_name|default:request.user.username }}</span>
-                    </summary>
-                    <div class="account-panel">
-                        <a class="btn btn-secondary" href="{% url 'auth-profile-settings' %}">Profile Settings</a>
-                        <a class="btn btn-secondary" href="/accounts/password_change/">Change Password</a>
-                        <form method="post" action="/accounts/logout/">
-                            {% csrf_token %}
-                            <button type="submit" class="btn btn-danger">Logout</button>
-                        </form>
-                    </div>
-                </details>
+            <div class="topbar-actions">
+                <div class="theme-toggle">
+                    <button type="button" id="themeToggle">🌓 Theme</button>
+                </div>
+                {% if request.user.is_authenticated %}
+                <div class="account-wrap">
+                    <details class="account-menu">
+                        <summary class="account-trigger">
+                            {% if sidebar_profile and sidebar_profile.avatar %}
+                            <img src="{{ sidebar_profile.avatar.url }}" alt="User Avatar" class="avatar user" style="object-fit:cover; width:30px; height:30px;" />
+                            {% else %}
+                            <div class="avatar user" style="width:30px; height:30px;">{{ request.user.username|slice:':1'|upper }}</div>
+                            {% endif %}
+                            <span>{{ request.user.get_full_name|default:request.user.username }}</span>
+                        </summary>
+                        <div class="account-panel">
+                            <a class="btn btn-secondary" href="{% url 'auth-profile-settings' %}">Profile Settings</a>
+                            <a class="btn btn-secondary" href="/accounts/password_change/">Change Password</a>
+                            <form method="post" action="/accounts/logout/">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-danger">Logout</button>
+                            </form>
+                        </div>
+                    </details>
+                </div>
+                {% endif %}
             </div>
-            {% endif %}
         </div>
         {% endif %}
         <main class="{% if request.path == '/accounts/login/' or request.path == '/authentication/register-company/' %}auth-main{% endif %}">
@@ -199,12 +217,16 @@
 <script>
     document.addEventListener('alpine:init', () => {
         Alpine.data('erpTables', () => ({
+            sidebarCollapsed: false,
+
             init() {
                 const root = document.documentElement;
                 const saved = localStorage.getItem('erp-theme');
                 if (saved === 'dark') {
                     root.classList.add('theme-dark');
                 }
+
+                this.sidebarCollapsed = localStorage.getItem('erp-sidebar-collapsed') === 'true';
 
                 const toggleTheme = () => {
                     root.classList.toggle('theme-dark');
@@ -218,6 +240,11 @@
 
                 this.enhanceTables();
                 this.enhanceImageDropzones();
+            },
+
+            toggleSidebar() {
+                this.sidebarCollapsed = !this.sidebarCollapsed;
+                localStorage.setItem('erp-sidebar-collapsed', this.sidebarCollapsed ? 'true' : 'false');
             },
 
             enhanceTables() {
@@ -234,6 +261,13 @@
                     }
 
                     table.dataset.enhanced = 'true';
+
+                    if (!table.parentElement.classList.contains('table-scroll')) {
+                        const scrollWrap = document.createElement('div');
+                        scrollWrap.className = 'table-scroll';
+                        table.parentNode.insertBefore(scrollWrap, table);
+                        scrollWrap.appendChild(table);
+                    }
 
                     const tools = document.createElement('div');
                     tools.className = 'table-tools';
