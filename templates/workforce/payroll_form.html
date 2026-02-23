@@ -5,12 +5,13 @@
 {% block content %}
 <div class="card">
     <h1>{% if object %}Edit Payroll{% else %}Add Payroll{% endif %}</h1>
+    <p>This computes late, absent, and undertime deductions automatically using attendance records in the selected period.</p>
 </div>
 <div class="card">
     <form method="post">
         {% csrf_token %}
         {{ form.as_p }}
-        <button type="submit" class="btn">Save</button>
+        <button type="submit" class="btn">Compute & Save</button>
         <a class="btn btn-secondary" href="{% url 'payrolls-list' %}">Cancel</a>
     </form>
 </div>

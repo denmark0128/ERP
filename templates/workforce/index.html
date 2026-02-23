@@ -5,10 +5,12 @@
 {% block content %}
 <div class="card">
     <h1>Workforce & Payroll</h1>
-    <p>Manage departments, employees, and payroll processing.</p>
+    <p>Manage departments, employees, schedules, attendance, and payroll processing.</p>
     <p>
         <a class="btn" href="{% url 'departments-list' %}">Manage Departments</a>
         <a class="btn" href="{% url 'employees-list' %}">Manage Employees</a>
+        <a class="btn" href="{% url 'schedules-list' %}">Manage Schedules</a>
+        <a class="btn" href="{% url 'attendance-list' %}">Manage Attendance</a>
         <a class="btn" href="{% url 'payrolls-list' %}">Manage Payrolls</a>
     </p>
 </div>
@@ -16,6 +18,8 @@
 <div class="grid">
     <div class="card"><h2>Departments</h2><p class="kpi">{{ department_count }}</p></div>
     <div class="card"><h2>Employees</h2><p class="kpi">{{ employee_count }}</p></div>
+    <div class="card"><h2>Schedules</h2><p class="kpi">{{ schedule_count }}</p></div>
+    <div class="card"><h2>Attendance Logs</h2><p class="kpi">{{ attendance_count }}</p></div>
     <div class="card"><h2>Payroll Runs</h2><p class="kpi">{{ payroll_count }}</p></div>
 </div>
 
@@ -34,6 +38,44 @@
                 </tr>
             {% empty %}
                 <tr><td colspan="4" class="muted">No employees found.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="card">
+        <h2>Recent Schedules</h2>
+        <table>
+            <thead><tr><th>Employee</th><th>Weekday</th><th>Start</th><th>End</th><th>Day Off</th></tr></thead>
+            <tbody>
+            {% for schedule in recent_schedules %}
+                <tr>
+                    <td>{{ schedule.employee.employee_code }}</td>
+                    <td>{{ schedule.get_weekday_display }}</td>
+                    <td>{% if schedule.scheduled_start %}{{ schedule.scheduled_start|time:'H:i' }}{% else %}-{% endif %}</td>
+                    <td>{% if schedule.scheduled_end %}{{ schedule.scheduled_end|time:'H:i' }}{% else %}-{% endif %}</td>
+                    <td>{% if schedule.is_day_off %}Yes{% else %}No{% endif %}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="5" class="muted">No schedules found.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="card">
+        <h2>Recent Attendance</h2>
+        <table>
+            <thead><tr><th>Date</th><th>Employee</th><th>Status</th><th>Late (min)</th><th>Undertime (min)</th></tr></thead>
+            <tbody>
+            {% for attendance in recent_attendances %}
+                <tr>
+                    <td>{{ attendance.attendance_date|date:'Y-m-d' }}</td>
+                    <td>{{ attendance.employee.employee_code }}</td>
+                    <td>{{ attendance.status|title }}</td>
+                    <td>{{ attendance.late_minutes }}</td>
+                    <td>{{ attendance.undertime_minutes }}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="5" class="muted">No attendance logs found.</td></tr>
             {% endfor %}
             </tbody>
         </table>

@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block title %}Attendance{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>Attendance</h1>
+    <p>
+        <a class="btn" href="{% url 'attendance-create' %}">Add Attendance</a>
+        <a class="btn btn-secondary" href="{% url 'workforce-home' %}">Back to Module</a>
+    </p>
+</div>
+<div class="card">
+    <table>
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Employee</th>
+                <th>Status</th>
+                <th>Late (min)</th>
+                <th>Undertime (min)</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for attendance in attendances %}
+            <tr>
+                <td>{{ attendance.attendance_date|date:'Y-m-d' }}</td>
+                <td>{{ attendance.employee.employee_code }} - {{ attendance.employee.full_name }}</td>
+                <td>{{ attendance.status|title }}</td>
+                <td>{{ attendance.late_minutes }}</td>
+                <td>{{ attendance.undertime_minutes }}</td>
+                <td>
+                    <a class="btn btn-secondary" href="{% url 'attendance-edit' attendance.pk %}">Edit</a>
+                    <a class="btn btn-danger" href="{% url 'attendance-delete' attendance.pk %}">Delete</a>
+                </td>
+            </tr>
+        {% empty %}
+            <tr><td colspan="6" class="muted">No attendance records found.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
