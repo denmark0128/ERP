@@ -310,6 +310,102 @@
 	- Drop image onto dropzone or click dropzone to open file picker.
 	- Selected file name shown immediately.
 
+### Step 40 - Workforce Attendance + Full Payroll Deductions
+- Added `Attendance` model for daily employee timekeeping with:
+	- status (`present`, `absent`, `leave`)
+	- schedule/clock fields
+	- auto-tracked `late_minutes` and `undertime_minutes`
+	- per-employee, per-date uniqueness constraint
+- Extended `Payroll` model with full deduction breakdown:
+	- `absent_days`, `late_minutes`, `undertime_minutes`
+	- `late_deduction`, `undertime_deduction`, `absent_deduction`
+	- `other_deductions`, `additions`, computed `deductions`, and `net_pay`
+- Implemented payroll computation service (`apps/workforce/services.py`) to calculate deductions from attendance records by payroll period.
+- Added full Attendance web CRUD flow:
+	- Backend: forms, views, urls
+	- Templates: list/create-edit/delete confirmation pages
+- Updated workforce dashboard and payroll list UI to show attendance metrics and detailed payroll deduction outputs.
+- Registered Attendance in Django admin and expanded Payroll admin columns.
+- Generated and applied migration:
+	- `workforce.0003_attendance_payroll_absent_days_and_more`
+- Verified framework integrity with `manage.py check` (no issues).
+
+### Step 41 - Full Module Test Suite
+- Replaced placeholder module tests with real coverage for:
+	- `authentication`, `clients`, `sales`, `inventory`, `finance`, `audit`, `workforce`
+- Added API status endpoint tests across all modules under `/api/v1/.../status/`.
+- Added core domain tests per module including:
+	- model string representations and key model constraints
+	- service-layer business rules (`SalesOrderService`, `JournalService`, `PayrollComputationService`)
+	- workforce attendance lateness/undertime calculation behavior
+- Added new test file:
+	- `apps/workforce/tests.py`
+- Executed full test run successfully:
+	- `manage.py test` → **17 tests passed**.
+
+### Step 42 - HR-First Employee Profile Expansion
+- Expanded `workforce.Employee` to support richer HR management data:
+	- `job_title`
+	- `employment_status` (`Active`, `Probation`, `Resigned`, `Terminated`)
+	- `manager` (self-referential reporting line)
+	- `emergency_contact_name`
+	- `emergency_contact_phone`
+- Updated workforce Employee CRUD form to capture all new HR profile fields.
+- Updated workforce Employee list page to show job title, status, manager, and emergency contact details.
+- Updated Django admin Employee configuration to filter/search by HR profile fields.
+- Generated and applied migration:
+	- `workforce.0004_employee_emergency_contact_name_and_more`
+- Validation completed successfully:
+	- `manage.py check` (no issues)
+	- `manage.py test apps.workforce` (3 passed)
+	- `manage.py test` (17 passed)
+
+### Step 43 - Employee Tenure Tracking (Years/Months/Days)
+- Added automatic tenure computation on `workforce.Employee` from `hire_date`:
+	- `tenure_breakdown` (`years`, `months`, `days`)
+	- `tenure_display` formatted as `Xy Xm Xd`
+- Updated workforce employee list table to show a new **Tenure** column beside hire date.
+- Added workforce test coverage for tenure formatting:
+	- `test_employee_tenure_display_for_today_hire_date`
+- Validation completed:
+	- `manage.py check` (no issues)
+	- `manage.py test apps.workforce` (4 passed)
+
+### Step 44 - Sidebar Collapse + Wide Table Readability
+- Added a collapsible left sidebar in shared layout (`templates/base.html`) with:
+	- topbar toggle button (`Collapse`/`Expand`)
+	- persisted state using `localStorage` (`erp-sidebar-collapsed`)
+	- compact collapsed navigation labels (short module codes)
+- Improved wide-table usability globally by wrapping all tables in horizontal scroll containers.
+- Updated table cell behavior to avoid compressed columns by keeping cell content on one line and allowing horizontal scroll.
+- Validation completed:
+	- `manage.py check` (no issues)
+	- `manage.py test apps.workforce` (4 passed)
+
+### Step 45 - Employee Schedule Settings (Mon-Sun, Variable Times)
+- Added new `EmployeeSchedule` model in workforce for per-employee weekly schedule settings:
+	- weekday (`Monday` to `Sunday`)
+	- `scheduled_start`, `scheduled_end`
+	- `is_day_off`
+- Added validation rules for schedules:
+	- start/end required for working days
+	- end time must be later than start time
+	- one schedule per employee per weekday (unique constraint)
+- Added full Schedule CRUD flow in workforce:
+	- backend forms/views/routes/admin
+	- templates: `schedule_list`, `schedule_form`, `schedule_confirm_delete`
+	- dashboard quick action and schedule KPI/recent table
+- Integrated schedules with attendance processing:
+	- attendance creation now auto-applies configured schedule for the selected employee/date
+	- day-off schedule auto-sets attendance status to `leave`
+	- late/undertime calculations now use configured schedule times
+- Generated and applied migration:
+	- `workforce.0005_alter_attendance_scheduled_end_and_more`
+- Added/updated workforce tests for schedule validation and attendance schedule auto-application.
+- Validation completed:
+	- `manage.py check` (no issues)
+	- `manage.py test apps.workforce` (6 passed)
+
 ### Next
 - Apply migrations against the target PostgreSQL instance.
 - Continue CRUD implementation for Audit views and Sales/Finance line-item workflows.

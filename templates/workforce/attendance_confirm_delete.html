@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Attendance{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>Delete Attendance Record</h1>
+    <p>Are you sure you want to delete attendance for <strong>{{ object.employee.employee_code }}</strong> on <strong>{{ object.attendance_date|date:'Y-m-d' }}</strong>?</p>
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Delete</button>
+        <a class="btn btn-secondary" href="{% url 'attendance-list' %}">Cancel</a>
+    </form>
+</div>
+{% endblock %}

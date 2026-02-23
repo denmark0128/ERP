@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Schedule{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>Delete Schedule</h1>
+    <p>Delete schedule for <strong>{{ object.employee.employee_code }}</strong> on <strong>{{ object.get_weekday_display }}</strong>?</p>
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Delete</button>
+        <a class="btn btn-secondary" href="{% url 'schedules-list' %}">Cancel</a>
+    </form>
+</div>
+{% endblock %}
